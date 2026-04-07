@@ -1,104 +1,42 @@
 import 'package:flutter/material.dart';
-import 'helpPage.dart';
-import 'settingsPage.dart';
-import 'callPage.dart';
-import 'contactPage.dart';
+import 'contactsModel_Calls.dart';
 
-class AppDrawer extends StatelessWidget {
-  const AppDrawer({
-    super.key,
-    required this.onToggleTheme,
-    required this.themeMode,
-  });
-  final VoidCallback onToggleTheme;
-  final ThemeMode themeMode;
-
+class CallPage extends StatelessWidget {
+  const CallPage({super.key});
   @override
   Widget build(BuildContext context) {
-    final telegramBlue = const Color(0xFF2AABEE);
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Container(
-            height: 170,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: telegramBlue),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                const CircleAvatar(
-                  radius: 30,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 34, color: Color(0xFF2AABEE)),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Azimkanov Abai',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+    final callHistory = chatList
+        .where((contact) => contact.callDate != null)
+        .toList();
+    return Scaffold(
+      appBar: AppBar(title: const Text('Calls')),
+      body: callHistory.isEmpty
+          ? const Center(child: Text("Звонков пока нет"))
+          : ListView.builder(
+              itemCount: callHistory.length,
+              itemBuilder: (context, index) {
+                final contact = callHistory[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: contact.avatarColor,
+                    child: Text(contact.name[0].toUpperCase()),
                   ),
-                ),
-                const Text(
-                  '+996 709 322 520',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ],
+                  title: Text(contact.name),
+                  subtitle: Row(
+                    children: [
+                      const Icon(
+                        Icons.call_made,
+                        size: 16,
+                        color: Colors.green,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(contact.callDate!),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.call, color: Color(0xFF2AABEE)),
+                );
+              },
             ),
-          ),
-          drawerItem(
-            title: 'Chats',
-            icon: Icons.chat_outlined,
-            onTap: () => Navigator.pop(context),
-          ),
-          drawerItem(
-            title: 'Calls',
-            icon: Icons.call_outlined,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CallPage()),
-            ),
-          ),
-          drawerItem(
-            title: 'Contacts',
-            icon: Icons.person_2_outlined,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ContactPage()),
-            ),
-          ),
-          const Divider(),
-          drawerItem(
-            icon: Icons.settings_outlined,
-            title: 'Settings',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => SettingsPage(onToggleTheme: onToggleTheme),
-              ),
-            ),
-          ),
-          drawerItem(
-            icon: Icons.help_outlined,
-            title: 'Help',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const HelpPage()),
-            ),
-          ),
-        ],
-      ),
     );
-  }
-
-  Widget drawerItem({
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(leading: Icon(icon), title: Text(title), onTap: onTap);
   }
 }
